@@ -87,7 +87,7 @@
       a.addEventListener('click', closeMenu);
     });
   
-    /* ---------- 3. Hero 轮播（Swiper） ---------- */
+    /* ---------- 3. Hero轮播（Swiper） ---------- */
     var heroSwiper = new Swiper('.hero-swiper', {
       loop: true,
       speed: 900,

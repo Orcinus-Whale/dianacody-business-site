@@ -26,7 +26,7 @@
     --bg-gradient-ellipse: none;
   }
   
-  /* ========== 日间主题 theme-light 阿里云风格：珠光柔和白，大模糊淡蓝椭圆圆锥渐变 ========== */
+  /* ========== 日间主题 theme-light：珠光柔和白，大模糊淡蓝椭圆圆锥渐变 ========== */
   html.theme-light {
     --bg-0: #f7f9fc;
     --bg-1: #f2f6fb;
@@ -103,7 +103,7 @@
     box-shadow: 0 8px 30px rgba(20,40,70,.08);
   }
   .nav-inner {
-    width: min(1380px, 94%);
+    width: min(1380px, 94%);  
     margin: 0 auto;
     height: 100%;
     display: flex;
@@ -138,11 +138,23 @@
   .hamburger.active span:nth-child(2) { opacity: 0; }
   .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
   .logo {
-    font-size: 20px; font-weight: 800;
+    font-size: 20px;
+    font-weight: 800;
     letter-spacing: 1px;
     white-space: nowrap;
+    /* logo图+文字(公司名):横向并排,垂直居中 */
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
   }
-  .logo .logo-dot { color: var(--accent); }
+  .logo img {
+    flex-shrink: 0;   /* logo图不压缩 */
+  }
+  .logo .logo-dot {
+    padding: 0 0px;   /* 点间隙小 */
+    font-weight: 800;
+    color: var(--accent); 
+  }
   /* 中：搜索框（flex:1，下滑加宽居中由宽度动画实现） */
   .nav-search {
     flex: 1;
@@ -609,7 +621,7 @@
   html.theme-light .h-card:hover .hc-inner::after {
     background-color: rgba(255, 255, 255, 0.72);
   }
-  
+
   /* ============================================================
      客户案例
      ============================================================ */
@@ -860,7 +872,21 @@
     font-weight: 800;
     letter-spacing: 1px;
   }
+  /* 复用同一个logo‑dot样式，页脚中间点也正常 */
+  .footer-logo .logo‑dot {
+    padding: 0 1px;
+    font-weight: 800;
+  }
   .footer-logo span { color: var(--accent); }
+  .footer-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;   /* 还原原生margin，不要额外上下margin */
+  }
+  .footer-logo-wrap img {
+    flex-shrink: 0;
+  }
   .footer-links {
     display: flex;
     gap: 24px;
@@ -870,6 +896,14 @@
   .footer-links a { color: var(--txt-1); font-size: 14px; transition: color .3s; }
   .footer-links a:hover { color: var(--accent); }
   .copy { color: var(--txt-2); font-size: 13px; }
+  .footer-left {
+    /* display: flex; */
+    /* flex-direction: column; */
+    /* gap: 20px; */
+  }
+  .footer-left > img {
+    flex-shrink: 0;  /* 页脚图标+文字一行 */
+  }
   .footer-right { text-align: right; }
   .footer-right p { color: var(--txt-1); font-size: 14px; margin-bottom: 8px; }
   .footer-right .icp { color: var(--txt-2); font-size: 12.5px; }
