@@ -851,6 +851,15 @@
     color: var(--txt-2);
     text-align: center;
   }
+  .field-error {
+    display: none;
+    font-size: 12px;
+    color: var(--danger);
+    margin: -6px 2px 0;
+  }
+  .field-error.show {
+    display: block;
+  }
   /* ============================================================
      页脚
      ============================================================ */

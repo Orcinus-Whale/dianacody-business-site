@@ -1,8 +1,8 @@
-/* ============================================================
-   Orcinus AI · 站点主脚本
-   功能：导航吸顶变形 / 折叠菜单 / Hero轮播 / AOS /
-         客服弹层 / 回顶部 / 表单提交 / 【新增：昼夜主题切换】
-   ============================================================ */
+/** ============================================================
+   商务站点主逻辑
+   功能：导航吸顶变形/折叠菜单/Hero轮播/AOS/
+         客服弹层/回顶部/表单提交/昼夜主题切换
+================================================================ */
    (function () {
     'use strict';
     var navbar = document.getElementById('navbar');
@@ -23,12 +23,13 @@
     const svgSun = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
   
     function applyTheme(mode) {
-      if(mode === 'light'){
+      if(mode === 'light') {
         htmlEl.classList.remove('theme-dark');
         htmlEl.classList.add('theme-light');
         themeSvg.innerHTML = svgMoon;
         themeText.textContent = "夜间";
-      }else{
+      }
+      else {
         htmlEl.classList.remove('theme-light');
         htmlEl.classList.add('theme-dark');
         themeSvg.innerHTML = svgSun;
@@ -39,14 +40,15 @@
   
     // 页面初始化读取本地存储主题
     const savedTheme = localStorage.getItem('siteTheme');
-    if(savedTheme === 'light'){
+    if(savedTheme === 'light') {
       applyTheme('light');
-    }else{
+    }
+    else {
       applyTheme('dark');
     }
   
     // 点击切换
-    themeToggle.addEventListener('click', function(e){
+    themeToggle.addEventListener('click', function(e) {
       e.preventDefault();
       const current = htmlEl.classList.contains('theme-light') ? 'light' : 'dark';
       applyTheme(current === 'dark' ? 'light' : 'dark');
@@ -101,7 +103,7 @@
       fadeEffect: { crossFade: true }   // 屏间淡入淡出
     });
   
-    /* ---------- 4. AOS 滚动渐入 ---------- */
+    /* ---------- 4. AOS滚动渐入 ---------- */
     AOS.init({
       duration: 800,
       easing: 'ease-out-cubic',
@@ -120,7 +122,7 @@
         supportPop.classList.remove('open');
       }
     });
-    // 键盘 Esc 关闭弹层
+    // 键盘Esc关闭弹层
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         supportPop.classList.remove('open');
@@ -130,9 +132,9 @@
 
     /* ---------- 5. 页脚 ---------- */
     // 动态获取当前版权年份
-    (function(){
+    (function() {
       const yearEl = document.getElementById('currentYear');
-      if(yearEl){
+      if(yearEl) {
         yearEl.textContent = new Date().getFullYear();
       }
     })();
@@ -142,14 +144,35 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   
-    /* ---------- 7. 表单提交（前端演示版） ----------
-       正式环境：把 endpoint 换成你的 Cloudflare Worker 地址，
-       例如 https://business.你的子域.workers.dev
-       并在 Worker 里做 CORS + D1 存储 + Turnstile 校验。
+    /* ---------- 7. 表单提交（前端演示逻辑） ----------
+       生产环境：把endpoint换成正式Cloudflare Worker地址，
+       如：https://business.dianacody.workers.dev
+       并在 Worker里做CORS + D1存储 + Turnstile校验。
     ------------------------------------------------------- */
-    var ENDPOINT = ''; // 填入 Worker URL 后启用
+    var ENDPOINT = ''; //填入Worker-URL后启用
+    //手机号输入实时过滤：只保留数字，粘贴/键盘输入自动剔除其他字符
+    //@param {HTMLInputElement} inputEl手机号input的DOM对象
+    function setupPhoneFilter(inputEl) {
+      inputEl.addEventListener('input', function() {
+        // 过滤只保留数字:0‑9
+        const pureNum = this.value.replace(/[^\d]/g, '');
+        //js逻辑:限制长度11位手机号 (解决粘贴时序bug)
+        if(pureNum.length > 11) {
+          this.value = pureNum.slice(0,11);
+        }
+        else {
+          this.value = pureNum;
+        }
+        //用户输入修改时,隐藏手机号弹窗警告错误提示
+        const errTip = this.nextElementSibling;
+        if(errTip.classList.contains('field-error')) {
+          errTip.classList.remove('show');
+        }
+      });
+    }
+    //表单处理逻辑
     function handleForm(form) {
-      form.addEventListener('submit', function (e) {
+      form.addEventListener('submit', function(e) {
         e.preventDefault();
         var fd = new FormData(form);
         var data = {
@@ -159,42 +182,76 @@
         };
         var btn = form.querySelector('button[type="submit"]');
         var original = btn.textContent;
-        btn.textContent = '提交中…';
+        //获取手机号对应的错误提示元素
+        const phoneInput = form.querySelector('input[name="phone"]');
+        const phoneErrTip = phoneInput.nextElementSibling;
+        //手机号校验
+        const phoneReg = /^1[3-9]\d{9}$/;
+        if(!phoneReg.test(data.phone)) {
+          //显示行内错误提示
+          if(phoneErrTip) phoneErrTip.classList.add('show');
+          btn.textContent = "❌ 提交错误";
+          btn.disabled = true;
+          //2秒恢复按钮，不清除输入框内容
+          setTimeout(()=>{
+            btn.textContent = original;
+            btn.disabled = false;
+          }, 1500);
+          return;
+        }
+        //校验通过，隐藏错误提示
+        if(phoneErrTip) phoneErrTip.classList.remove('show');
+
+        btn.textContent = '提交中...';
         btn.disabled = true;
-        if (ENDPOINT) {
+        if(ENDPOINT) {
           fetch(ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
           })
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-              btn.textContent = '✓ 提交成功';
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              btn.textContent = '✓ (真实)提交成功';
               form.reset();
-              setTimeout(function () {
+              setTimeout(function() {
                 btn.textContent = original;
                 btn.disabled = false;
-              }, 2500);
+              }, 1500);
             })
-            .catch(function () {
+            .catch(function() {
               btn.textContent = '提交失败，请稍后再试';
               btn.disabled = false;
-              setTimeout(function () { btn.textContent = original; }, 3000);
+              setTimeout(function () { btn.textContent = original; }, 1500);
             });
-        } else {
-          // 演示模式：未配置 Worker 时，本地弹窗提示
-          btn.textContent = '✓ 演示提交（未配置后端）';
+        }
+        else {
+          // 演示模式(未配置后端)：未配置Worker时，本地弹窗提示
+          btn.textContent = '✓ 提交成功';
           form.reset();
-          setTimeout(function () {
+          setTimeout(function() {
             btn.textContent = original;
             btn.disabled = false;
-          }, 2500);
+          }, 1500);
           console.log('表单数据（演示）：', data);
         }
       });
     }
+
     var contactForm = document.getElementById('contactForm');
     var supportForm = document.getElementById('supportForm');
-    if (contactForm) handleForm(contactForm);
-    if (supportForm) handleForm(supportForm);
+    if(contactForm) {
+      const phoneInput = contactForm.querySelector('input[name="phone"]');
+      if(phoneInput) setupPhoneFilter(phoneInput);
+      handleForm(contactForm);
+    }
+    if(supportForm) {
+      const phoneInput = supportForm.querySelector('input[name="phone"]');
+      if(phoneInput) setupPhoneFilter(phoneInput);
+      handleForm(supportForm);
+    }
+
   })();
+
+
+
